@@ -6,7 +6,8 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Heritage Coin Vault — Complete U.S. &amp; World Coin Collection</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="data/coins.js"></script>
+  <script src="data/coins.js?v=3"></script>
+  <script src="data/histories.js?v=3"></script>
   <style>
     :root {
       --background: #FAF7F2;
@@ -517,27 +518,41 @@
   <!-- ========================================================= -->
   <div id="coin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-coin-title">
     <div class="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl">
-      <div class="sticky top-0 z-10 bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-5 py-3 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span id="modal-badge-page" class="text-xs px-2 py-0.5 rounded-full bg-[var(--accent)] text-[var(--muted-foreground)]"></span>
-            <span id="modal-badge-age" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]"></span>
-            <span id="modal-special-badges" class="inline-flex flex-wrap gap-1"></span>
+      <div class="sticky top-0 z-10 bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-5 pt-3 pb-0">
+        <div class="flex items-center justify-between gap-2 pb-2.5">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="modal-badge-page" class="text-xs px-2 py-0.5 rounded-full bg-[var(--accent)] text-[var(--muted-foreground)]"></span>
+              <span id="modal-badge-age" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+              <span id="modal-special-badges" class="inline-flex flex-wrap gap-1"></span>
+            </div>
+            <h2 id="modal-coin-title" class="text-base sm:text-lg font-bold truncate mt-1"></h2>
           </div>
-          <h2 id="modal-coin-title" class="text-base sm:text-lg font-bold truncate mt-1"></h2>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="modal-fav-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs font-semibold cursor-pointer">
+              ☆ Favorite
+            </button>
+            <button id="modal-prev-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs font-bold cursor-pointer" title="Previous coin">←</button>
+            <button id="modal-next-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs font-bold cursor-pointer" title="Next coin">→</button>
+            <button id="modal-close-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs font-bold cursor-pointer" title="Close">✕</button>
+          </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="modal-fav-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs font-semibold cursor-pointer">
-            ☆ Favorite
+        <!-- Modal Sub-Tabs: Overview vs. History & Collector's Guide -->
+        <div class="flex items-center gap-2 border-t border-[var(--card-border)] pt-2 pb-2">
+          <button id="modal-tab-overview" type="button" class="px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold cursor-pointer">
+            🪙 Coin Details &amp; Values
           </button>
-          <button id="modal-prev-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs font-bold cursor-pointer" title="Previous coin">←</button>
-          <button id="modal-next-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs font-bold cursor-pointer" title="Next coin">→</button>
-          <button id="modal-close-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs font-bold cursor-pointer" title="Close">✕</button>
+          <button id="modal-tab-history" type="button" class="px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold cursor-pointer flex items-center gap-1.5">
+            <span>📖 History &amp; Collector's Guide</span>
+            <span id="modal-history-ready-pill" class="hidden text-[11px] px-1.5 py-0.5 rounded-full badge-crown font-bold">Full Guide</span>
+          </button>
         </div>
       </div>
 
-      <div class="p-4 sm:p-5 space-y-5">
+      <!-- MODAL VIEW A: OVERVIEW & SPECS -->
+      <div id="modal-panel-overview" class="p-4 sm:p-5 space-y-5">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
           <!-- Left Visual Column -->
           <div class="md:col-span-5 space-y-3">
@@ -614,9 +629,14 @@
               <dl id="modal-specs" class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:text-sm"></dl>
             </div>
 
-            <!-- History -->
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--accent)] p-3.5 space-y-1">
-              <div class="text-xs font-bold text-[var(--foreground)]">History &amp; Collector Note</div>
+            <!-- History Teaser + Jump Button -->
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--accent)] p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-[var(--foreground)]">History &amp; Collector Note</div>
+                <button id="modal-jump-history" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-95">
+                  📖 Read Full History →
+                </button>
+              </div>
               <p id="modal-history" class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
             </div>
 
@@ -641,6 +661,59 @@
           </div>
         </div>
       </div>
+
+      <!-- MODAL VIEW B: DEEP HISTORY & COLLECTOR'S GUIDE -->
+      <div id="modal-panel-history" class="hidden p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 pb-4 border-b border-[var(--card-border)]">
+          <div id="hist-coin-ring" class="w-24 h-24 rounded-full overflow-hidden shrink-0 coin-ring">
+            <img id="hist-coin-img" alt="Coin portrait" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 text-center sm:text-left space-y-1.5">
+            <div id="hist-era" class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]"></div>
+            <h3 id="hist-heading" class="text-lg sm:text-xl font-bold"></h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+                <span class="text-[var(--muted-foreground)]">Designer / Mint:</span>
+                <div id="hist-designer" class="font-semibold text-[var(--foreground)] mt-0.5"></div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+                <span class="text-[var(--muted-foreground)]">Recorded Mintage:</span>
+                <div id="hist-mintage" class="font-semibold text-[var(--foreground)] mt-0.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deep Story -->
+        <div class="space-y-2.5">
+          <h4 class="text-sm sm:text-base font-bold flex items-center gap-2">🏛️ The Story Behind This Coin</h4>
+          <div id="hist-story-body" class="space-y-3 text-sm sm:text-base leading-relaxed text-[var(--foreground)]"></div>
+        </div>
+
+        <!-- Collector Tips -->
+        <div id="hist-tips-box" class="rounded-xl border border-amber-600/35 bg-[var(--accent)] p-4 space-y-2.5">
+          <h4 class="text-sm sm:text-base font-bold flex items-center gap-2 text-[var(--foreground)]">🔎 What Collectors Look For (Tips &amp; Loupe Checks)</h4>
+          <ul id="hist-tips-list" class="space-y-2 text-xs sm:text-sm leading-relaxed text-[var(--foreground)] list-disc pl-5"></ul>
+        </div>
+
+        <!-- Fun Facts -->
+        <div id="hist-facts-box" class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5">
+          <h4 class="text-sm sm:text-base font-bold flex items-center gap-2">💡 Fun Facts to Share with the Family</h4>
+          <ul id="hist-facts-list" class="space-y-2 text-xs sm:text-sm leading-relaxed text-[var(--muted-foreground)] list-disc pl-5"></ul>
+        </div>
+
+        <!-- Pending Deep-Dive Note (for non-Crown-Jewel coins) -->
+        <div id="hist-coming-soon" class="hidden rounded-xl border border-dashed border-[var(--primary)] bg-[var(--background)] p-4 text-xs sm:text-sm text-[var(--muted-foreground)]">
+          <strong class="text-[var(--foreground)]">Full Collector's Deep-Dive Coming Soon:</strong> We've launched complete multi-section histories and loupe guides for all <strong>31 Crown Jewels</strong> first, and we're expanding deep research across the rest of the binder next!
+        </div>
+
+        <div class="pt-2 flex items-center justify-between border-t border-[var(--card-border)]">
+          <button id="hist-back-overview" type="button" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-xs sm:text-sm font-semibold cursor-pointer">
+            ← Back to Coin Details &amp; Values
+          </button>
+          <span class="text-xs text-[var(--muted-foreground)]">Tip: Use ← / → arrows to browse coins</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -650,6 +723,7 @@
   <script>
     const PAGES = window.VAULT_PAGES || [];
     const COINS = window.VAULT_COINS || [];
+    const HISTORIES = window.VAULT_HISTORIES || {};
     const STORAGE_KEY = "heritage_coin_vault_full_v2";
     const CURRENT_YEAR = 2026;
     const GRAMS_PER_TROY_OZ = 31.1034768;
@@ -670,10 +744,15 @@
       silverSpot: 43.0,
       largePrint: false,
       activeCoinId: null,
+      modalTab: "overview", // "overview" | "history"
       modalVisual: "coin", // "coin" | "zoom" | "pocket"
       modalZoomed: false,
       userNotes: {}
     };
+
+    function hasDeepHistory(c) {
+      return Boolean(HISTORIES[c.id]);
+    }
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -766,6 +845,7 @@
       let list = COINS.filter(c => {
         if (state.quickFilter === "hd" && !c.hasZoom) return false;
         if (state.quickFilter === "crown" && !c.isHighlight) return false;
+        if (state.quickFilter === "history" && !hasDeepHistory(c)) return false;
         if (state.quickFilter === "us" && c.region !== "United States") return false;
         if (state.quickFilter === "uk" && c.region !== "United Kingdom") return false;
         if (state.quickFilter === "world" && c.region !== "World & Colonial") return false;
@@ -848,8 +928,9 @@
     function renderQuickPills() {
       const pills = [
         { key: "all", label: "All Coins", count: COINS.length },
-        { key: "hd", label: "🔍 HD Close-Ups", count: COINS.filter(c => c.hasZoom).length },
         { key: "crown", label: "👑 Crown Jewels", count: COINS.filter(c => c.isHighlight).length },
+        { key: "history", label: "📖 Full History", count: COINS.filter(hasDeepHistory).length },
+        { key: "hd", label: "🔍 HD Close-Ups", count: COINS.filter(c => c.hasZoom).length },
         { key: "us", label: "🇺🇸 United States", count: COINS.filter(c => c.region === "United States").length },
         { key: "uk", label: "🇬🇧 United Kingdom", count: COINS.filter(c => c.region === "United Kingdom").length },
         { key: "world", label: "🌍 World & Colonial", count: COINS.filter(c => c.region === "World & Colonial").length },
@@ -918,16 +999,30 @@
               Card: ${formatMoney(c.pricePaid)}${c.priceUncertain ? "+" : ""}
             </div>
           </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" data-open-history="${c.id}"
+              class="w-full py-1.5 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${hasDeepHistory(c)
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 shadow-sm"
+                : "bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]"}">
+              <span>📖 ${hasDeepHistory(c) ? "History & Collector's Guide" : "Coin History"}</span>
+            </button>
+          </div>
           ${note.story || note.heir ? `<div class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--foreground)] truncate">📝 ${note.heir ? `[${note.heir}] ` : ""}${note.story || "Family tag saved"}</div>` : ""}
         </article>
       `;
     }
 
     function bindCoinClicks(container) {
+      container.querySelectorAll("[data-open-history]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          openCoinModal(Number(btn.dataset.openHistory), "history");
+        });
+      });
       container.querySelectorAll("[data-coin-id]").forEach(el => {
-        el.addEventListener("click", () => openCoinModal(Number(el.dataset.coinId)));
+        el.addEventListener("click", () => openCoinModal(Number(el.dataset.coinId), "overview"));
         el.addEventListener("keydown", e => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCoinModal(Number(el.dataset.coinId)); }
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCoinModal(Number(el.dataset.coinId), "overview"); }
         });
       });
     }
@@ -1229,6 +1324,10 @@
               <div class="text-sm font-bold leading-snug mt-0.5">${c.name}</div>
               <div class="text-xs font-bold text-[var(--success)] mt-1 tabular-nums">${formatShortRange(mkt.low, mkt.high)}</div>
             </div>
+            <button type="button" data-open-history="${c.id}"
+              class="mt-auto w-full py-1.5 px-2 rounded-lg text-xs font-bold cursor-pointer ${hasDeepHistory(c) ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"}">
+              📖 ${hasDeepHistory(c) ? "Full History" : "History"}
+            </button>
           </article>
         `;
       }).join("");
@@ -1241,9 +1340,25 @@
     }
 
     // =========================================================================
-    // COIN DETAIL MODAL
+    // COIN DETAIL MODAL + DEEP HISTORY VIEW
     // =========================================================================
-    function openCoinModal(coinId) {
+    function setModalTab(tabName) {
+      state.modalTab = tabName;
+      const isHist = tabName === "history";
+      document.getElementById("modal-panel-overview").classList.toggle("hidden", isHist);
+      document.getElementById("modal-panel-history").classList.toggle("hidden", !isHist);
+
+      const ovBtn = document.getElementById("modal-tab-overview");
+      const hiBtn = document.getElementById("modal-tab-history");
+      ovBtn.className = "px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold cursor-pointer " +
+        (!isHist ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                 : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]");
+      hiBtn.className = "px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold cursor-pointer flex items-center gap-1.5 " +
+        (isHist ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]");
+    }
+
+    function openCoinModal(coinId, initialTab = "overview") {
       const c = COINS.find(x => x.id === coinId);
       if (!c) return;
       state.activeCoinId = coinId;
@@ -1254,6 +1369,7 @@
       const mkt = getMarketRange(c);
       const melt = getMeltValue(c);
       const age = CURRENT_YEAR - c.year;
+      const deep = HISTORIES[c.id] || null;
 
       document.getElementById("modal-badge-page").textContent = `Sheet ${c.page}`;
       document.getElementById("modal-badge-age").textContent = `${age} yrs old`;
@@ -1261,6 +1377,8 @@
       document.getElementById("modal-coin-title").textContent = `${c.year} ${c.name}`;
       document.getElementById("modal-variety").textContent = `${c.country} · ${c.variety} — ${c.cardNotes}`;
       document.getElementById("modal-fav-btn").textContent = note.fav ? "★ Favorited" : "☆ Favorite";
+      document.getElementById("modal-history-ready-pill").classList.toggle("hidden", !deep);
+      document.getElementById("modal-jump-history").textContent = deep ? "📖 Read Full Collector's Guide →" : "📖 View History →";
 
       const circleWrap = document.getElementById("modal-coin-circle-wrap");
       circleWrap.className = `w-52 h-52 rounded-full overflow-hidden cursor-zoom-in ${ringClass(c)}`;
@@ -1314,6 +1432,32 @@
       document.getElementById("modal-heir-input").value = note.heir || "";
       document.getElementById("modal-saved-indicator").style.opacity = "0";
 
+      // Populate Deep History Panel
+      document.getElementById("hist-coin-ring").className = `w-24 h-24 rounded-full overflow-hidden shrink-0 ${ringClass(c)}`;
+      document.getElementById("hist-coin-img").src = coinImgPath(c);
+      document.getElementById("hist-heading").textContent = `${c.year} ${c.country} — ${c.name}`;
+
+      if (deep) {
+        document.getElementById("hist-era").textContent = deep.era;
+        document.getElementById("hist-designer").textContent = deep.designer;
+        document.getElementById("hist-mintage").textContent = deep.mintage;
+        document.getElementById("hist-story-body").innerHTML = deep.story.map(p => `<p>${p}</p>`).join("");
+        document.getElementById("hist-tips-list").innerHTML = deep.collectorTips.map(t => `<li>${t}</li>`).join("");
+        document.getElementById("hist-facts-list").innerHTML = deep.funFacts.map(f => `<li>${f}</li>`).join("");
+        document.getElementById("hist-tips-box").classList.remove("hidden");
+        document.getElementById("hist-facts-box").classList.remove("hidden");
+        document.getElementById("hist-coming-soon").classList.add("hidden");
+      } else {
+        document.getElementById("hist-era").textContent = `${c.country} · Issued ${c.issued}`;
+        document.getElementById("hist-designer").textContent = c.mint;
+        document.getElementById("hist-mintage").textContent = `${c.composition} · ${c.weightG}g · ${c.diameterMm}`;
+        document.getElementById("hist-story-body").innerHTML = `<p>${c.history}</p><p class="text-sm text-[var(--muted-foreground)]">Binder card note: ${c.cardNotes}</p>`;
+        document.getElementById("hist-tips-box").classList.add("hidden");
+        document.getElementById("hist-facts-box").classList.add("hidden");
+        document.getElementById("hist-coming-soon").classList.remove("hidden");
+      }
+
+      setModalTab(initialTab);
       document.getElementById("coin-modal").classList.remove("hidden");
     }
 
@@ -1349,7 +1493,7 @@
       const list = state.tab === "vault" ? getFilteredCoins() : COINS;
       const idx = list.findIndex(c => c.id === state.activeCoinId);
       if (idx === -1) return;
-      openCoinModal(list[(idx + delta + list.length) % list.length].id);
+      openCoinModal(list[(idx + delta + list.length) % list.length].id, state.modalTab);
     }
 
     function switchTab(tabName) {
@@ -1480,6 +1624,10 @@
     document.getElementById("coin-modal").addEventListener("click", e => { if (e.target.id === "coin-modal") closeCoinModal(); });
     document.getElementById("modal-prev-btn").addEventListener("click", () => stepModalCoin(-1));
     document.getElementById("modal-next-btn").addEventListener("click", () => stepModalCoin(1));
+    document.getElementById("modal-tab-overview").addEventListener("click", () => setModalTab("overview"));
+    document.getElementById("modal-tab-history").addEventListener("click", () => setModalTab("history"));
+    document.getElementById("modal-jump-history").addEventListener("click", () => setModalTab("history"));
+    document.getElementById("hist-back-overview").addEventListener("click", () => setModalTab("overview"));
     document.getElementById("modal-view-coin").addEventListener("click", () => { state.modalVisual = "coin"; updateModalImageView(); });
     document.getElementById("modal-view-zoom").addEventListener("click", () => { state.modalVisual = "zoom"; state.modalZoomed = false; updateModalImageView(); });
     document.getElementById("modal-view-pocket").addEventListener("click", () => { state.modalVisual = "pocket"; state.modalZoomed = false; updateModalImageView(); });
