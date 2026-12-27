@@ -6,8 +6,11 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Heritage Coin Vault — Complete U.S. &amp; World Coin Collection</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="data/coins.js?v=3"></script>
-  <script src="data/histories.js?v=3"></script>
+  <script src="data/coins.js?v=4"></script>
+  <script src="data/histories.js?v=4"></script>
+  <script src="data/histories-us.js?v=4"></script>
+  <script src="data/histories-uk-ca.js?v=4"></script>
+  <script src="data/histories-world.js?v=4"></script>
   <style>
     :root {
       --background: #FAF7F2;
@@ -929,7 +932,6 @@
       const pills = [
         { key: "all", label: "All Coins", count: COINS.length },
         { key: "crown", label: "👑 Crown Jewels", count: COINS.filter(c => c.isHighlight).length },
-        { key: "history", label: "📖 Full History", count: COINS.filter(hasDeepHistory).length },
         { key: "hd", label: "🔍 HD Close-Ups", count: COINS.filter(c => c.hasZoom).length },
         { key: "us", label: "🇺🇸 United States", count: COINS.filter(c => c.region === "United States").length },
         { key: "uk", label: "🇬🇧 United Kingdom", count: COINS.filter(c => c.region === "United Kingdom").length },
@@ -1001,10 +1003,10 @@
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
             <button type="button" data-open-history="${c.id}"
-              class="w-full py-1.5 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${hasDeepHistory(c)
+              class="w-full py-1.5 px-2.5 rounded-lg text-xs font-bold cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${c.isHighlight
                 ? "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 shadow-sm"
                 : "bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]"}">
-              <span>📖 ${hasDeepHistory(c) ? "History & Collector's Guide" : "Coin History"}</span>
+              <span>📖 History &amp; Collector's Guide</span>
             </button>
           </div>
           ${note.story || note.heir ? `<div class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--foreground)] truncate">📝 ${note.heir ? `[${note.heir}] ` : ""}${note.story || "Family tag saved"}</div>` : ""}
